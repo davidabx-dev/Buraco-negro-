@@ -1101,11 +1101,18 @@ function boot() {
   const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
   async function saveBlob(blob, name) {
     if (dl) {
-      try { await dl.save({ filename: name, data: blob }); toast('Arquivo salvo: ' + name); return; }
-      catch (e) {
-        try { await dl.save({ filename: name, data: new Uint8Array(await blob.arrayBuffer()) }); toast('Arquivo salvo: ' + name); return; }
-        catch (e2) { toast('Download não autorizado'); return; }
+      try {
+        const r = await dl.save({ filename: name, data: blob });
+        if (r && r.status === 'saved') toast('Arquivo salvo: ' + name);
+      } catch (e) {
+        const code = e && e.code;
+        if (code === 'declined') toast('Download cancelado');
+        else if (code === 'rate_limited') toast('Aguarde um instante e tente de novo');
+        else if (code === 'too_large') toast('Arquivo grande demais para salvar aqui');
+        else if (code === 'host_unavailable') { toast('Este app não salva arquivos: abra no navegador ou no computador', 4000); dl = null; showSave(); }
+        else { toast('Não foi possível salvar aqui'); if (code !== 'bad_request' && code !== 'transform_error') { dl = null; showSave(); } }
       }
+      return;
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -1113,9 +1120,15 @@ function boot() {
   }
   function showSave() { const on = !!dl || !inFrame; $('#bShot').hidden = !on; $('#bRec').hidden = !on || typeof MediaRecorder === 'undefined' || !canvas.captureStream; }
   showSave();
-  if (window.claude && typeof window.claude.use === 'function') {
+  let askedDl = false;
+  function askDownloads() {
+    if (askedDl || !(window.claude && typeof window.claude.use === 'function')) return;
+    askedDl = true;
     window.claude.use('downloads').then(ns => { dl = ns || null; showSave(); }).catch(() => {});
   }
+  askDownloads();
+  addEventListener('load', askDownloads);
+  setTimeout(askDownloads, 1500);
   function renderStill(samples) {
     const Q = { steps: 700, stepK: 0.045, volK: 0.028 };
     const keep = scale; scale = 1; resize(true);

@@ -1,0 +1,9 @@
+[
+ {"t":0,    "dist":37, "incl":86.6, "azim":-14, "yaw":-17, "pitch":4.6, "roll":-3.8, "fov":40, "spin":0.6},
+ {"t":5,    "dist":30, "incl":85.8, "azim":8,   "yaw":-12, "pitch":4.0, "roll":-3.0, "fov":41, "spin":0.6},
+ {"t":9.5,  "dist":15, "incl":83.5, "azim":36,  "yaw":0,   "pitch":1.0, "roll":0,    "fov":60, "spin":0.6},
+ {"t":13.5, "dist":70, "incl":88.5, "azim":56,  "yaw":-9,  "pitch":1.5, "roll":-5,   "fov":30, "spin":0.6},
+ {"t":17.5, "dist":42, "incl":89.4, "azim":76,  "yaw":0,   "pitch":0,   "roll":0,    "fov":36, "spin":0.25},
+ {"t":21,   "dist":38, "incl":89.4, "azim":88,  "yaw":0,   "pitch":0,   "roll":0,    "fov":34, "spin":0.99},
+ {"t":24,   "dist":33, "incl":88.9, "azim":98,  "yaw":0,   "pitch":0,   "roll":0,    "fov":33, "spin":0.99}
+]

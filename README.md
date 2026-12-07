@@ -90,13 +90,17 @@ Os 720 quadros do vídeo (24 s a 30 fps) foram renderizados pelo próprio motor,
 - 4 amostras por pixel, com desfoque de movimento;
 - ampliados para 1080p na codificação.
 
-O roteiro de câmera está em `tools/timeline.json`. No fim, a rotação sobe de 0,25 para 0,99 e a sombra se achata.
+O roteiro de câmera está em `tools/timeline.json`. No fim, a rotação sobe de 0,25 para 0,99 e a sombra se achata. A trilha é sintetizada em numpy e segue a câmera: o filtro abre quando ela se aproxima, e um tom sobe junto com a rotação.
 
 ```
 node tools/render.js "$PWD/index.html" quadros 0 1 720 1280 720 4
+python3 tools/audio.py tools/timeline.json trilha.wav
+python3 tools/encode.py quadros trilha.wav trilha_spin.npy buraco-negro.mp4
 ```
 
-Os argumentos são: arquivo, pasta de saída, índice do processo, total de processos, quadros, largura, altura e amostras. Para dividir o trabalho, rode vários processos com índices diferentes. A trilha sonora foi sintetizada à parte.
+Os argumentos de `render.js` são: arquivo, pasta de saída, índice do processo, total de processos, quadros, largura, altura e amostras. Para dividir o trabalho, rode vários processos com índices diferentes. Com quatro processos, a renderização levou cerca de 35 minutos.
+
+O vídeo entregue foi renderizado com uma versão anterior da página, que interpolava a câmera com Catmull-Rom. Renderizar de novo com a versão atual dá um movimento um pouco mais suave. O MP4 não fica no repositório.
 
 ## Limites conhecidos
 
